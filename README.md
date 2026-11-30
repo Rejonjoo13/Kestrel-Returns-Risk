@@ -1,516 +1,134 @@
 
+# Kestrel Home — Returns Risk Model
 
-\# Kestrel Home — Returns Risk Prediction
+A machine-learning prototype that ranks orders by their relative likelihood of being returned, helping the operations team prioritise pre-dispatch customer confirmation calls.
 
+## Business objective
 
+Reduce avoidable return-related costs by identifying orders that may benefit from a confirmation call before dispatch.
 
-A machine-learning system that ranks orders by their relative likelihood of being returned before dispatch.
+The model is a decision-support tool. It does not automatically reject, cancel, or hold orders.
 
+## Model approach
 
+- Logistic Regression was selected as the primary ranking model.
+- Random Forest was evaluated as a comparison model.
+- Validation used a chronological train/validation split.
+- Features include order details, product information, customer history, and selected location information.
+- Post-outcome fields, private delivery notes, and direct identifiers are excluded from model features.
 
-The system is designed to help operations teams prioritise pre-dispatch confirmation calls. It is not an automatic order-hold or cancellation system.
-
-
-
-\## 1. Business Problem
-
-
-
-Kestrel Home wants to reduce the operational cost of product returns.
-
-
-
-The operations policy estimates:
-
-\- Average return handling cost: ₹1,150 per returned order.
-
-\- Pre-dispatch confirmation call: ₹45 per completed call.
-
-\- Historical confirmation-call pilot: approximately 35% of otherwise expected returns prevented on called orders.
-
-
-
-The model produces a ranking score so the operations team can focus attention on higher-risk orders.
-
-
-
-\## 2. Model and Validation
-
-
-
-Two models were evaluated:
-
-\- Logistic Regression
-
-\- Random Forest
-
-
-
-Logistic Regression was selected based on its stronger chronological validation ranking performance.
-
-
-
-Validation design:
-
-\- Training period: orders before 1 April 2026.
-
-\- Validation period: 1 April to 30 June 2026.
-
-\- Training observations after duplicate removal: 8,378.
-
-\- Validation observations: 2,126.
-
-
-
-Validation results:
-
-
+## Validation results
 
 | Metric | Logistic Regression |
-
 |---|---:|
-
 | ROC AUC | 0.7823 |
-
 | Average Precision | 0.4062 |
+| Validation records | 2,126 |
+| Validation return rate | 11.52% |
+| Top 10% precision | 41.51% |
 
-| Precision at 0.50 | 26.04% |
+These are historical validation results, not a guarantee of future performance. The model score is a ranking score, not a calibrated probability.
 
-| Recall at 0.50 | 66.53% |
+See [model evaluation](reports/model_evaluation.md) for details, assumptions, limitations, and the financial scenario.
 
-| Top 10% risk-group return rate | 41.51% |
-
-| Overall validation return rate | 11.52% |
-
-
-
-The top 10% risk group had approximately 3.6 times the return rate of the overall validation population.
-
-
-
-The model does not achieve or claim 95% accuracy. ROC AUC measures ranking ability, not classification accuracy.
-
-
-
-The model's output is not a calibrated probability.
-
-
-
-\## 3. Data Quality and Feature Decisions
-
-
-
-The data audit identified:
-
-\- 651 duplicated order IDs caused by CRM and partner-feed re-imports.
-
-\- October 2025 order values recorded at approximately 100 times the expected amount.
-
-\- Service and reverse-pickup fields containing information recorded after the dispatch decision.
-
-\- Delivery notes containing private customer and operational information.
-
-
-
-Actions:
-
-\- Duplicate orders were reduced to one record per order, preferring CRM.
-
-\- Order value was recomputed using product list price, quantity and discount.
-
-\- Post-outcome service and pickup fields were excluded.
-
-\- Delivery notes and direct customer/order identifiers were excluded from model features.
-
-
-
-Customer and product attributes were joined for model development.
-
-
-
-\## 4. Project Structure
-
-
+## Project structure
 
 ```text
-
 Kestrel-Returns-Risk/
-
 │
-
-├── app/
-
-│   ├── main.py
-
-│   └── index.html
-
-│
-
-├── data/
-
-│   ├── raw/
-
-│   └── processed/
-
-│
-
-├── models/
-
-│   └── logistic\_regression.joblib
-
-│
-
-├── reports/
-
-│   ├── validation\_model\_comparison.csv
-
-│   └── evidence/
-
-│
-
 ├── src/
-
-│   ├── inspect\_data.py
-
-│   ├── read\_policy.py
-
-│   ├── deep\_audit.py
-
-│   ├── train\_model.py
-
+│   ├── inspect_data.py
+│   ├── read_policy.py
+│   ├── deep_audit.py
+│   ├── train_model.py
 │   └── predict.py
-
 │
-
-├── predictions.csv
-
+├── app/
+│   ├── main.py
+│   └── index.html
+│
+├── reports/
+│   └── model_evaluation.md
+│
 ├── README.md
-
-└── requirements.txt
-
+├── requirements.txt
+├── memo_to_ritu.md
+└── .gitignore
 ```
 
+## Setup
 
+Use Python 3.10 or later with compatible package versions.
 
-Raw customer and operational data must remain private and must not be committed to a public repository.
+Create and activate a virtual environment:
 
-
-
-\## 5. Installation
-
-
-
-Requirements:
-
-\- Python 3.10 or later, subject to package compatibility.
-
-\- pip.
-
-
-
-Create and activate a virtual environment.
-
-
+```bash
+python -m venv .venv
+```
 
 Windows:
 
-
-
 ```cmd
-
-python -m venv .venv
-
-.venv\\Scripts\\activate
-
+.venv\Scripts\activate
 ```
-
-
 
 Install dependencies:
 
-
-
-```cmd
-
+```bash
 pip install -r requirements.txt
-
 ```
 
+## Data and model setup
 
+The original customer and operational datasets are confidential and are not included in this public repository.
 
-\## 6. Train and Generate Predictions
+To train and generate predictions, obtain the authorised input datasets through the approved engagement-team channel and place them in the expected local `data/raw/` directory.
 
+Run the model pipeline:
 
-
-Place the authorised input files in `data/raw/`:
-
-
-
-\- train.csv
-
-\- test\_unlabelled.csv
-
-\- customers.csv
-
-\- products.csv
-
-\- sample\_submission.csv
-
-
-
-Run:
-
-
-
-```cmd
-
+```bash
+python src/train_model.py
 python src/predict.py
-
 ```
 
+The prediction script generates `predictions.csv` locally. This file contains order identifiers and must only be shared through an approved private submission channel. It is intentionally not published in this repository.
 
+The trained model artifact is also generated locally and is not committed.
 
-This trains the final Logistic Regression pipeline and generates:
+## Run the API
 
+After the model artifact has been generated locally:
 
-
-\- `models/logistic\_regression.joblib`
-
-\- `predictions.csv`
-
-
-
-The prediction file contains one score for each unlabelled order.
-
-
-
-A higher score indicates higher relative return risk.
-
-
-
-\## 7. Start the API and Employee Screen
-
-
-
-From the project root:
-
-
-
-```cmd
-
+```bash
 python -m uvicorn app.main:app --reload
-
 ```
 
+Open the application:
 
+- Interface: http://127.0.0.1:8000
+- API documentation: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
 
-Open the employee screen:
+The interface demonstrates a manually entered order. It is a prototype and is not connected to a live order-management system.
 
+## Business recommendation
 
+Pilot the model as a prioritisation aid for confirmation calls. Start with a manageable group of high-ranking orders, monitor actual returns and operational outcomes, and review the results before expanding.
 
-http://127.0.0.1:8000
+Do not introduce automatic dispatch holds based solely on the model score.
 
+## Limitations
 
+- Historical patterns may change over time.
+- Model scores are not calibrated probabilities.
+- Feature associations do not establish causation.
+- The estimated financial benefit depends on assumptions about call effectiveness and avoided return costs.
+- Customer and operational data must remain confidential.
 
-API health check:
+## Privacy
 
+Do not upload raw customer data, operational records, real order identifiers, private screenshots, or generated prediction files to this public repository.
 
+## Author
 
-http://127.0.0.1:8000/health
-
-
-
-Interactive API documentation:
-
-
-
-http://127.0.0.1:8000/docs
-
-
-
-\## 8. API Endpoint
-
-
-
-Endpoint:
-
-
-
-`POST /predict`
-
-
-
-The request contains a `features` object with the model's required engineered input fields.
-
-
-
-Example request structure:
-
-
-
-```json
-
-{
-
-&#x20; "features": {
-
-&#x20;   "discount\_pct": 10,
-
-&#x20;   "qty": 1,
-
-&#x20;   "corrected\_order\_value": 22500,
-
-&#x20;   "promised\_delivery\_days": 4,
-
-&#x20;   "customer\_prior\_orders": 3,
-
-&#x20;   "customer\_prior\_returns": 0,
-
-&#x20;   "prior\_return\_rate": 0,
-
-&#x20;   "order\_month": 7,
-
-&#x20;   "order\_dayofweek": 2,
-
-&#x20;   "order\_is\_weekend": 0,
-
-&#x20;   "customer\_tenure\_days": 912,
-
-&#x20;   "product\_age\_days": 546,
-
-&#x20;   "warranty\_months": 12,
-
-&#x20;   "sales\_channel": "app",
-
-&#x20;   "payment\_mode": "prepaid\_upi",
-
-&#x20;   "is\_gift": "N",
-
-&#x20;   "pincode\_region": "62",
-
-&#x20;   "city": "Nagercoil",
-
-&#x20;   "state": "Tamil Nadu",
-
-&#x20;   "shield\_member": "N",
-
-&#x20;   "family": "Refrigerator",
-
-&#x20;   "sku": "SKU001"
-
-&#x20; }
-
-}
-
-```
-
-
-
-Successful response includes:
-
-\- `risk\_score`
-
-\- `score\_type`
-
-\- `interpretation`
-
-\- `top\_model\_contributions`
-
-
-
-The explanations show positive model contributions. They are model associations, not causal explanations.
-
-
-
-\## 9. Business Recommendation
-
-
-
-Use the model to prioritise confirmation calls rather than automatically holding orders.
-
-
-
-A historical validation scenario for the top 20% risk group estimated:
-
-\- 425 calls.
-
-\- 31.06% observed return rate.
-
-\- Approximately 46 returns potentially prevented, assuming the historical 35% call-pilot effect applies.
-
-\- Estimated call cost: ₹19,125.
-
-\- Estimated net benefit: ₹34,005.
-
-
-
-This is a scenario estimate, not proven realised savings. A controlled operational pilot is required.
-
-
-
-Shield customers should receive additional safeguards because they are a high-lifetime-value segment.
-
-
-
-\## 10. Limitations
-
-
-
-\- Validation covers one chronological holdout period.
-
-\- The hidden test outcomes are not available.
-
-\- Risk scores are not calibrated probabilities.
-
-\- The historical call-pilot effect may not transfer to the current population.
-
-\- Shield membership may represent a current customer snapshot rather than membership at the order date.
-
-\- Manual UI input is used for the demonstration; live customer and product database integration is not included.
-
-\- No automatic dispatch holds are implemented.
-
-\- Model performance should be monitored for changes in customer, product and channel behaviour.
-
-
-
-\## 11. Privacy and Data Handling
-
-
-
-The source policy prohibits publishing customer and operational data in public repositories.
-
-
-
-Do not commit raw source files, private delivery notes, customer records, or other sensitive operational information.
-
-
-
-Obtain written approval or an approved private submission route before publishing prediction outputs containing real order identifiers.
-
-
-
-\## 12. Cost
-
-
-
-The system uses local Python inference and does not require a paid external AI API.
-
-
-
-External API cost per prediction: ₹0.
-
-
-
-At 700 predictions per month:
-
-
-
-700 × ₹0 = ₹0 external API cost.
-
-
-
-This excludes hosting, infrastructure, maintenance and staff time.
-
-
-
+Returns Risk Project — Kestrel Home take-home assignment.
