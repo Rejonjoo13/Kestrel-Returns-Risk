@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kestrel Home | Returns Risk</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #202938;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            margin-bottom: 6px;
+            color: #172b4d;
+        }
+
+        header p {
+            color: #657187;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd3df;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #174ea6;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .score {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .risk-label {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #e8edf5;
+            font-weight: bold;
+        }
+
+        .reasons li {
+            margin: 10px 0;
+        }
+
+        .notice {
+            padding: 12px;
+            border-radius: 7px;
+            background: #fff6df;
+            color: #775400;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #b42318;
+            margin-top: 14px;
+            white-space: pre-wrap;
+        }
+
+        .muted {
+            color: #687386;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 18px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>Kestrel Home</h1>
+        <p>Pre-dispatch Returns Risk Assessment</p>
+    </header>
+
+    <section class="card">
+        <h2>Order Information</h2>
+
+        <p class="muted">
+            Enter order, customer and product details to generate a risk score.
+        </p>
+
+        <form id="predictionForm">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Order Date and Time</label>
+                    <input id="order_date" type="datetime-local"
+                           value="2026-07-01T10:30" required>
+                </div>
+
+                <div>
+                    <label>Product SKU</label>
+                    <input id="sku" value="SKU001" required>
+                </div>
+
+                <div>
+                    <label>Sales Channel</label>
+                    <select id="sales_channel">
+                        <option value="app">App</option>
+                        <option value="web">Web</option>
+                        <option value="marketplace">Marketplace</option>
+                        <option value="partner_outlet">Partner Outlet</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Payment Mode</label>
+                    <select id="payment_mode">
+                        <option value="prepaid_upi">Prepaid UPI</option>
+                        <option value="prepaid_card">Prepaid Card</option>
+                        <option value="cod">Cash on Delivery</option>
+                        <option value="emi">EMI</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Discount (%)</label>
+                    <input id="discount_pct" type="number"
+                           min="0" max="100" value="10" required>
+                </div>
+
+                <div>
+                    <label>Quantity</label>
+                    <input id="qty" type="number"
+                           min="1" value="1" required>
+                </div>
+
+                <div>
+                    <label>Promised Delivery (days)</label>
+                    <input id="promised_delivery_days" type="number"
+                           min="0" value="4" required>
+                </div>
+
+                <div>
+                    <label>Delivery Pincode</label>
+                    <input id="delivery_pincode" value="629001" required>
+                </div>
+
+                <div>
+                    <label>Gift Order?</label>
+                    <select id="is_gift">
+                        <option value="N">No</option>
+                        <option value="Y">Yes</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Customer Prior Orders</label>
+                    <input id="customer_prior_orders" type="number"
+                           min="0" value="3" required>
+                </div>
+
+                <div>
+                    <label>Customer Prior Returns</label>
+                    <input id="customer_prior_returns" type="number"
+                           min="0" value="0" required>
+                </div>
+
+                <div>
+                    <label>City</label>
+                    <input id="city" value="Nagercoil" required>
+                </div>
+
+                <div>
+                    <label>State</label>
+                    <input id="state" value="Tamil Nadu" required>
+                </div>
+
+                <div>
+                    <label>Customer Signup Date</label>
+                    <input id="signup_date" type="date"
+                           value="2024-01-01" required>
+                </div>
+
+                <div>
+                    <label>Shield Member?</label>
+                    <select id="shield_member">
+                        <option value="N">No</option>
+                        <option value="Y">Yes</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Product Family</label>
+                    <input id="family" value="Refrigerator" required>
+                </div>
+
+                <div>
+                    <label>Product List Price (₹)</label>
+                    <input id="list_price_inr" type="number"
+                           min="1" value="25000" required>
+                </div>
+
+                <div>
+                    <label>Warranty (months)</label>
+                    <input id="warranty_months" type="number"
+                           min="1" value="12" required>
+                </div>
+
+                <div>
+                    <label>Product Launch Date</label>
+                    <input id="launch_date" type="date"
+                           value="2025-01-01" required>
+                </div>
+
+            </div>
+
+            <button id="submitButton" type="submit">
+                Analyse Order Risk
+            </button>
+
+            <p id="errorMessage" class="error"></p>
+
+        </form>
+    </section>
+
+    <section id="result" class="card result">
+
+        <h2>Risk Assessment Result</h2>
+
+        <p class="muted">Model ranking score</p>
+
+        <div id="score" class="score">--</div>
+
+        <div id="riskLabel" class="risk-label">--</div>
+
+        <h3>Top Model Contributions</h3>
+
+        <ul id="reasons" class="reasons"></ul>
+
+        <div class="notice">
+            This score is a ranking signal, not a calibrated probability
+            or a guarantee that the order will be returned. Use it to
+            prioritise a pre-dispatch confirmation call. Do not
+            automatically hold or reject an order based on this score.
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+    const form = document.getElementById("predictionForm");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Analysing...";
+        document.getElementById("errorMessage").textContent = "";
+        document.getElementById("result").style.display = "none";
+
+        try {
+            const get = id => document.getElementById(id).value;
+
+            const orderDate = new Date(get("order_date"));
+            const signupDate = new Date(get("signup_date"));
+            const launchDate = new Date(get("launch_date"));
+
+            const discount = Number(get("discount_pct"));
+            const qty = Number(get("qty"));
+            const price = Number(get("list_price_inr"));
+            const priorOrders = Number(get("customer_prior_orders"));
+            const priorReturns = Number(get("customer_prior_returns"));
+
+            if (
+                !Number.isFinite(discount) || discount < 0 || discount > 100 ||
+                !Number.isInteger(qty) || qty < 1 ||
+                !Number.isFinite(price) || price <= 0 ||
+                !Number.isInteger(priorOrders) || priorOrders < 0 ||
+                !Number.isInteger(priorReturns) ||
+                priorReturns < 0 || priorReturns > priorOrders
+            ) {
+                throw new Error("Please check the numeric values. Prior returns cannot exceed prior orders.");
+            }
+
+            if (
+                Number.isNaN(orderDate.getTime()) ||
+                Number.isNaN(signupDate.getTime()) ||
+                Number.isNaN(launchDate.getTime())
+            ) {
+                throw new Error("Please enter valid dates.");
+            }
+
+            if (signupDate > orderDate || launchDate > orderDate) {
+                throw new Error("Signup and product launch dates must not be after the order date.");
+            }
+
+            const pincode = get("delivery_pincode").trim();
+
+            if (!/^\d{6}$/.test(pincode)) {
+                throw new Error("Enter a six-digit delivery pincode.");
+            }
+
+            const features = {
+                discount_pct: discount,
+                qty: qty,
+                corrected_order_value: price * qty * (1 - discount / 100),
+                promised_delivery_days: Number(get("promised_delivery_days")),
+                customer_prior_orders: priorOrders,
+                customer_prior_returns: priorReturns,
+                prior_return_rate: priorOrders > 0
+                    ? priorReturns / priorOrders : 0,
+                order_month: orderDate.getMonth() + 1,
+                order_dayofweek: (orderDate.getDay() + 6) % 7,
+                order_is_weekend: orderDate.getDay() === 0 ||
+                                  orderDate.getDay() === 6 ? 1 : 0,
+                customer_tenure_days: Math.floor(
+                    (orderDate - signupDate) / 86400000
+                ),
+                product_age_days: Math.floor(
+                    (orderDate - launchDate) / 86400000
+                ),
+                warranty_months: Number(get("warranty_months")),
+                sales_channel: get("sales_channel"),
+                payment_mode: get("payment_mode"),
+                is_gift: get("is_gift"),
+                pincode_region: pincode.substring(0, 2),
+                city: get("city"),
+                state: get("state"),
+                shield_member: get("shield_member"),
+                family: get("family"),
+                sku: get("sku")
+            };
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ features })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === "string"
+                    ? data.detail
+                    : JSON.stringify(data.detail)
+                );
+            }
+
+            const score = data.risk_score;
+
+            document.getElementById("score").textContent =
+                (score * 100).toFixed(2) + "/100";
+
+            let label;
+
+            if (score >= 0.75) {
+                label = "Higher relative risk";
+            } else if (score >= 0.40) {
+                label = "Moderate relative risk";
+            } else {
+                label = "Lower relative risk";
+            }
+
+            document.getElementById("riskLabel").textContent = label;
+
+            const reasons = document.getElementById("reasons");
+            reasons.innerHTML = "";
+
+            data.top_model_contributions.forEach(reason => {
+                const li = document.createElement("li");
+                li.textContent = reason;
+                reasons.appendChild(li);
+            });
+
+            document.getElementById("result").style.display = "block";
+
+        } catch (error) {
+            document.getElementById("errorMessage").textContent =
+                error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = "Analyse Order Risk";
+        }
+    });
+</script>
+
+</body>
+</html>
