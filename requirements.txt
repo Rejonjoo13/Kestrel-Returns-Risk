@@ -6,3 +6,4 @@ joblib
 pypdf
 fastapi
 uvicorn
+predictions.csv
